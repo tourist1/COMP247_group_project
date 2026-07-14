@@ -14,6 +14,9 @@ import load_data as ld
 import pipeline as pl
 
 if __name__ == '__main__':
+  # =========================================
+  # Load the data, preprocess it, and split into training and testing sets
+  # =========================================
   # load the data
   dataframe = ld.load_data()
 
@@ -44,6 +47,9 @@ if __name__ == '__main__':
   X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42)
 
+  # =========================================
+  # Define the models to be evaluated, train them, and evaluate their performance
+  # =========================================
   models = {
     "Logistic Regression": LogisticRegression(class_weight='balanced', max_iter=1000, random_state=42),
     "Decision Tree": DecisionTreeClassifier(class_weight='balanced', random_state=42),
