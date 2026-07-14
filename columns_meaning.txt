@@ -1,0 +1,70 @@
+1. Core Environmental & Logistical Conditions
+TIME: The exact time of day the collision occurred, represented as a 24-hour integer format (e.g., 1850 means 6:50 PM).
+
+ROAD_CLASS: The designation of the street where it happened (e.g., Major Arterial, Minor Arterial, Collector, Local).
+
+DISTRICT: The geographic region of Toronto responsible for the area (e.g., Toronto East York, Scarborough, North York, Etobicoke York).
+
+LATITUDE / LONGITUDE: The exact geospatial GPS coordinates of the collision scene.
+
+TRAFFCTL (Traffic Control): The type of traffic control present at the scene (e.g., Traffic Signal, Stop Sign, Pedestrian Crossover, or No Control).
+
+VISIBILITY: Weather-related visibility conditions at the moment of impact (Clear, Rain, Snow, Fog, etc.).
+
+LIGHT: The ambient lighting status (Daylight, Dark, Dark, artificial [streetlights on], Dusk, Dawn).
+
+RDSFCOND (Road Surface Condition): The physical state of the pavement (Dry, Wet, Slush, Ice, Loose Snow).
+
+2. Collision Classification & Participant Demographics
+ACCLASS (Accident Class): The maximum overall severity classification of the collision event. It is typically split into Fatal or Non-Fatal Injury (Major/Serious).
+
+IMPACTYPE (Impact Type): How the initial collision occurred geometrically (e.g., Rear End, Turning Movement, Angle, Head On, Pedestrian Collisions, Sideswipe).
+
+INVTYPE (Involvement Type): The specific role of this row's individual in the event (e.g., Driver, Passenger, Pedestrian, Cyclist, Moped Rider, Vehicle Owner).
+
+INVAGE (Involvement Age): The age range of the person represented by this row (grouped into ranges like 20 to 24, 55 to 59, or unknown).
+
+3. Vehicle & Movement Information
+INITDIR (Initial Direction): The compass direction the primary vehicle or actor was traveling immediately before the incident (North, South, East, West).
+
+VEHTYPE (Vehicle Type): The specific category of vehicle involved (Automobile, Municipal Transit Bus (TTC), Bicycle, Motorcycle, Delivery Van).
+
+MANOEUVER (Manoeuvre): What the vehicle or actor was physically doing right before the crash (Going Ahead, Turning Left, Stopped, Changing Lanes, Overtaking).
+
+DRIVACT (Driver Action): The primary physical action or violation of the driver involved (Driving Properly, Failed to Yield, Disobeyed Traffic Control, Exceeding Speed Limit).
+
+DRIVCOND (Driver Condition): The physiological or mental state of the operator at the time (Normal, Had Been Drinking, Ability Impaired, Fatigue, Inattentive).
+
+4. Vulnerable Road User Metrics (Specific Sub-Types)
+These columns have high null counts because they are dynamically populated only if a pedestrian or cyclist was involved in the row's record:
+
+PEDTYPE (Pedestrian Type): Groups the pedestrian dynamic (e.g., Pedestrian crossing at intersection, Child playing, Person running onto roadway).
+
+PEDACT (Pedestrian Action): What the pedestrian was doing (Crossing with right of way, Crossing without right of way, Walking on sidewalk, Running into highway).
+
+PEDCOND (Pedestrian Condition): The state of the pedestrian (Normal, Ability Impaired, Had Been Drinking, Inattentive).
+
+CYCLISTYPE / CYCACT / CYCCOND: The exact cycling equivalents of the pedestrian variables above, describing the type of cyclist crash, their action, and their physical condition.
+
+5. Binary Involvement & Behavioral Cause Flags (Boolean Strings)
+These columns use binary markers—they contain text indicating "Yes" (or are left blank/null) if that specific metric or cause factor was identified by the police officer:
+
+Vehicle & Actor Flags:
+
+PEDESTRIAN, CYCLIST, AUTOMOBILE, MOTORCYCLE, TRUCK, PASSENGER indicating if those respective entities were part of the collision.
+
+TRSN_CITY_VEH: Toronto Transit Commission (TTC) or city transit vehicle involvement.
+
+EMERG_VEH: Emergency vehicle involvement (Police, Fire, Ambulance).
+
+Causation/Aggravating Flags:
+
+SPEEDING: Excessive speed played a role.
+
+AG_DRIV (Aggressive Driving): Incidents involving dangerous, aggressive, or careless driving tactics.
+
+REDLIGHT: A driver ran through a red light or failed to stop.
+
+ALCOHOL: Consumption of alcohol by a vehicle operator played a role.
+
+DISABILITY: A driver's medical or physical impairment (e.g., sudden medical episode, pre-existing physical condition) was a contributing factor.
