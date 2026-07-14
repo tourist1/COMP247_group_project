@@ -27,7 +27,7 @@ low_missing_cols = [
   'VISIBILITY',
   'LIGHT',
   'RDSFCOND',
-  'ACCLASS',
+  # 'ACCLASS',
   'IMPACTYPE',
   'INVTYPE'
 ]
