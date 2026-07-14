@@ -30,11 +30,8 @@ def load_preprocessor(low_cols, high_cols, ord_cols):
   ], remainder='passthrough')
   return preprocessor
 
+# Apply the preprocessor to the training and testing data
 def build_pipeline(preprocessor, classifier_model):
-  """
-  Creates a Scikit-Learn Pipeline combining the global preprocessor 
-  with a given classifier model.
-  """
   return Pipeline(steps=[
       # Uses your global preprocessor ColumnTransformer
       ('preprocessor', preprocessor),

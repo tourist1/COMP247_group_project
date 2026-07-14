@@ -8,10 +8,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.neural_network import MLPClassifier
 
-# For evaluation metrics
-from sklearn.metrics import classification_report, confusion_matrix, recall_score, precision_score, f1_score, accuracy_score
-
 # Import local modules
+from evaluation import train_and_evaluate_models
 import load_data as ld
 import pipeline as pl
 
@@ -54,22 +52,6 @@ if __name__ == '__main__':
     "Neural Network": MLPClassifier(max_iter=500, random_state=42)
       }
 
-  # 2. Loop through, build the pipeline, train, and evaluate!
-  trained_pipelines = {}
-
-  for name, model in models.items():
-    print(f"=== Training {name} ===")
-
-    # Use your function to build the pipeline
-    pipeline = pl.build_pipeline(preprocessor, model)
-
-    # Fit the entire pipeline on RAW training data
-    pipeline.fit(X_train, y_train)
-
-    # Store the trained pipeline for later (e.g., GridSearch or Pickling)
-    trained_pipelines[name] = pipeline
-
-    # Evaluate
-    predictions = pipeline.predict(X_test)
-    print(classification_report(y_test, predictions))
-    print("-" * 50)
+  # Evaluate the models using the evaluation function
+  train_and_evaluate_models(
+    models, preprocessor, X_train, X_test, y_train, y_test)
