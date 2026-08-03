@@ -1,7 +1,8 @@
-from sklearn.compose import ColumnTransformer
+from sklearn.compose import ColumnTransformer, make_column_selector
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, OrdinalEncoder, StandardScaler
+import numpy as np
 
 # Create a preprocessor for the data with pipelines for low and high missing value columns
 def load_preprocessor(low_cols, high_cols, ord_cols):
@@ -26,7 +27,16 @@ def load_preprocessor(low_cols, high_cols, ord_cols):
         # If a brand new category pops up, mark it as -1
         unknown_value=-1
       ))
-    ]), ord_cols)
+    ]), ord_cols),
+    (
+        'numeric_processor',
+        Pipeline([
+            ('imputer', SimpleImputer(strategy='median')),
+            ('normalization_scaler', MinMaxScaler()),
+        ]),
+        # Automatically selects all numeric columns in X without needing an extra parameter
+        make_column_selector(dtype_include=np.number),
+    ),
   ], remainder='passthrough')
   return preprocessor
 

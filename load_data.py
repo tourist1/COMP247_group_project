@@ -12,7 +12,10 @@ def load_data():
       'INJURY', 'STREET1', 'STREET2', 'OFFSET', 'DATE', 'x', 'y',
       'HOOD_158', 'NEIGHBOURHOOD_158', 'HOOD_140', 'NEIGHBOURHOOD_140', 'DIVISION',
       # ACCLOC is dropped because it is hyper-specific and sparsely populated, making it less useful for analysis
-      'ACCLOC'
+      'ACCLOC', 'SPEEDING', 'ALCOHOL', 'REDLIGHT', 'AG_DRIV', 'DISTRICT', 'INITDIR', 'LATITUDE', 'LONGITUDE', 'MOTORCYCLE', 'TRUCK',
+      'PEDESTRIAN', 'CYCLIST', 'PASSENGER', 'TRSN_CITY_VEH', 'EMERG_VEH', 'DISABILITY', 'PEDTYPE',
+      'PEDACT', 'PEDCOND', 'CYCLISTYPE', 'CYCACT', 'CYCCOND'
+
     ], axis=1)
   return dataframe
 
@@ -22,7 +25,6 @@ ordinal_cols = ['INVAGE']
 # String columns missing less than 5% of their data
 low_missing_cols = [
   'ROAD_CLASS',
-  'DISTRICT',
   'TRAFFCTL',
   'VISIBILITY',
   'LIGHT',
@@ -34,28 +36,9 @@ low_missing_cols = [
 
 # String columns missing more than 5% of their data
 high_missing_cols = [
-  'INITDIR',
   'VEHTYPE',
   'MANOEUVER',
   'DRIVACT',
   'DRIVCOND',
-  'PEDTYPE',
-  'PEDACT',
-  'PEDCOND',
-  'CYCLISTYPE',
-  'CYCACT',
-  'CYCCOND',
-  'PEDESTRIAN',
-  'CYCLIST',
-  'AUTOMOBILE',
-  'MOTORCYCLE',
-  'TRUCK',
-  'TRSN_CITY_VEH',
-  'EMERG_VEH',
-  'PASSENGER',
-  'SPEEDING',
-  'AG_DRIV',
-  'REDLIGHT',
-  'ALCOHOL',
-  'DISABILITY'
+  'AUTOMOBILE'
 ]
