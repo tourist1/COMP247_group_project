@@ -9,7 +9,7 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.neural_network import MLPClassifier
 
 # Import local modules
-from evaluation import train_and_evaluate_models
+from evaluation import train_and_evaluate_models, plot_target_distribution, plot_missing_values
 import load_data as ld
 import pipeline as pl
 
@@ -32,6 +32,10 @@ if __name__ == '__main__':
   # Inspect data to see if theres any missing values
   print(dataframe.isnull().sum())
 
+  # Visualize missing values and target distribution before training the models
+  plot_missing_values(dataframe)
+  plot_target_distribution(dataframe)
+
   # Shuffle the dataframe
   dataframe = dataframe.sample(frac=1, random_state=42).reset_index(drop=True)
 
@@ -42,8 +46,7 @@ if __name__ == '__main__':
   most_frequent_value = dataframe['ACCLASS'].mode()[0]
   y = dataframe['ACCLASS'].fillna(most_frequent_value).apply(
     lambda x: 1 if str(x).strip() == 'Fatal' else 0)
-
-  # Split the data into training and testing sets
+  print(y.head(3)) # Split the data into training and testing sets
   X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42)
 

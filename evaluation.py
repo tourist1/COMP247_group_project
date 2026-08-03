@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
+import pandas as pd
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score,
     confusion_matrix, roc_curve, auc
@@ -7,6 +8,58 @@ from sklearn.metrics import (
 
 # Import local modules
 import pipeline as pl
+
+
+def plot_target_distribution(dataframe, target_col='ACCLASS'):
+  if target_col not in dataframe.columns:
+    raise ValueError(f"Column '{target_col}' was not found in the dataframe.")
+
+  plt.figure(figsize=(10, 6))
+  sns.countplot(
+    data=dataframe,
+    x=target_col,
+    order=dataframe[target_col].value_counts().index
+  )
+  plt.title(f'Distribution of {target_col} (Target Variable)', fontsize=14)
+  plt.xlabel(f'{target_col} Categories', fontsize=12)
+  plt.ylabel('Count', fontsize=12)
+  plt.xticks(rotation=45)
+  plt.tight_layout()
+  plt.show()
+
+  print(f"{target_col} Distribution:")
+  print(dataframe[target_col].value_counts(dropna=False))
+  print("\nPercentages:")
+  print(dataframe[target_col].value_counts(normalize=True, dropna=False) * 100)
+
+
+def plot_missing_values(dataframe):
+  missing_series = dataframe.isnull().sum()
+  missing_df = missing_series[missing_series > 0].sort_values(ascending=True)
+
+  if missing_df.empty:
+    print("No missing values found.")
+    return
+
+  missing_percent = (missing_df / len(dataframe)) * 100
+
+  plt.figure(figsize=(10, 8))
+  bars = plt.barh(missing_df.index, missing_df.values)
+  plt.xlabel('Number of Missing Values', fontsize=12)
+  plt.title('Columns with Missing Values', fontsize=14)
+
+  for i, (bar, value, percent) in enumerate(zip(bars, missing_df.values, missing_percent.values)):
+    plt.text(
+      value + 100,
+      bar.get_y() + bar.get_height() / 2,
+      f'{value} ({percent:.1f}%)',
+      va='center',
+      fontsize=9
+    )
+
+  plt.tight_layout()
+  plt.show()
+
 
 def train_and_evaluate_models(models, preprocessor, X_train, X_test, y_train, y_test):
   # Initialize dictionaries to store metrics and probabilities
@@ -99,3 +152,8 @@ def train_and_evaluate_models(models, preprocessor, X_train, X_test, y_train, y_
   plt.legend(loc="lower right")
   plt.grid(True, linestyle=':', alpha=0.6)
   plt.show()
+
+
+
+
+

@@ -1,0 +1,95 @@
+A) Data exploration :
+we have 18957 enterires, ranging from 0 to 18956 and 37 culumns.
+ #   Column         Non-Null Count  Dtype  
+---  ------         --------------  -----  
+ 0   TIME           18957 non-null  int64  
+ 1   ROAD_CLASS     18471 non-null  object 
+ 2   DISTRICT       18728 non-null  object 
+ 3   LATITUDE       18957 non-null  float64
+ 4   LONGITUDE      18957 non-null  float64
+ 5   TRAFFCTL       18882 non-null  object 
+ 6   VISIBILITY     18933 non-null  object 
+ 7   LIGHT          18953 non-null  object 
+ 8   RDSFCOND       18928 non-null  object 
+ 9   ACCLASS        18956 non-null  object 
+ 10  IMPACTYPE      18930 non-null  object 
+ 11  INVTYPE        18941 non-null  object 
+ 12  INVAGE         18957 non-null  object 
+ 13  INITDIR        13680 non-null  object 
+ 14  VEHTYPE        15470 non-null  object 
+ 15  MANOEUVER      11004 non-null  object 
+ 16  DRIVACT        9668 non-null   object 
+ 17  DRIVCOND       9666 non-null   object 
+ 18  PEDTYPE        3229 non-null   object 
+ 19  PEDACT         3227 non-null   object 
+ 20  PEDCOND        3246 non-null   object 
+ 21  CYCLISTYPE     805 non-null    object 
+ 22  CYCACT         802 non-null    object 
+ 23  CYCCOND        800 non-null    object 
+ 24  PEDESTRIAN     7688 non-null   object 
+ 25  CYCLIST        1986 non-null   object 
+ 26  AUTOMOBILE     17230 non-null  object 
+ 27  MOTORCYCLE     1684 non-null   object 
+ 28  TRUCK          1169 non-null   object 
+ 29  TRSN_CITY_VEH  1148 non-null   object 
+ 30  EMERG_VEH      49 non-null     object 
+ 31  PASSENGER      7183 non-null   object 
+ 32  SPEEDING       2694 non-null   object 
+ 33  AG_DRIV        9836 non-null   object 
+ 34  REDLIGHT       1577 non-null   object 
+ 35  ALCOHOL        808 non-null    object 
+ 36  DISABILITY     493 non-null    object 
+dtypes: float64(2), int64(1), object(34)
+memory usage: 5.4+ MB
+
+dtype: int64
+0    0
+1    0
+2    0
+Name: ACCLASS, dtype: int64
+b)  The statistical analysis of our current dataset is;
+Accuracy:  0.6875
+Precision: 0.2567
+Recall:    0.6454
+F1-Score:  0.3673
+c)
+Number of empty cells per Column:
+None
+TIME                 0
+ROAD_CLASS         486
+DISTRICT           229
+LATITUDE             0
+LONGITUDE            0
+TRAFFCTL            75
+VISIBILITY          24
+LIGHT                4
+RDSFCOND            29
+ACCLASS              1
+IMPACTYPE           27
+INVTYPE             16
+INVAGE               0
+INITDIR           5277
+VEHTYPE           3487
+MANOEUVER         7953
+DRIVACT           9289
+DRIVCOND          9291
+PEDTYPE          15728
+PEDACT           15730
+PEDCOND          15711
+CYCLISTYPE       18152
+CYCACT           18155
+CYCCOND          18157
+PEDESTRIAN       11269
+CYCLIST          16971
+AUTOMOBILE        1727
+MOTORCYCLE       17273
+TRUCK            17788
+TRSN_CITY_VEH    17809
+EMERG_VEH        18908
+PASSENGER        11774
+SPEEDING         16263
+AG_DRIV           9121
+REDLIGHT         17380
+ALCOHOL          18149
+DISABILITY       18464
+D) Graphs available in folder
