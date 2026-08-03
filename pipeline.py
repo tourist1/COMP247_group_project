@@ -1,7 +1,7 @@
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, OrdinalEncoder
 
 # Create a preprocessor for the data with pipelines for low and high missing value columns
 def load_preprocessor(low_cols, high_cols, ord_cols):
@@ -25,8 +25,9 @@ def load_preprocessor(low_cols, high_cols, ord_cols):
         handle_unknown='use_encoded_value',
         # If a brand new category pops up, mark it as -1
         unknown_value=-1
-      ))
-    ]), ord_cols)
+      )),
+      ('scaler', MinMaxScaler())
+    ]), ord_cols),
   ], remainder='passthrough')
   return preprocessor
 
