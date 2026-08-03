@@ -1,4 +1,5 @@
-A) Data exploration :
+1. Data exploration: a complete review and analysis of the dataset including:
+A) Load and describe data elements (columns), provide descriptions & types, ranges and values of elements as appropriate. – use pandas, numpy and any other python packages:
 we have 18957 enterires, ranging from 0 to 18956 and 37 culumns.
  #   Column         Non-Null Count  Dtype  
 ---  ------         --------------  -----  
@@ -47,13 +48,14 @@ dtype: int64
 1    0
 2    0
 Name: ACCLASS, dtype: int64
-b)  The statistical analysis of our current dataset is;
+b) Statistical assessments including means, averages, correlations;
 Accuracy:  0.6875
 Precision: 0.2567
 Recall:    0.6454
 F1-Score:  0.3673
+
 c)
-Number of empty cells per Column:
+Missing data evaluations – use pandas, numpy and any other python packages:
 None
 TIME                 0
 ROAD_CLASS         486
@@ -93,3 +95,127 @@ REDLIGHT         17380
 ALCOHOL          18149
 DISABILITY       18464
 D) Check folder Group1SL
+2. Data modelling:
+a)Data transformations – includes handling missing data, categorical data management, data normalization and standardizations as needed.
+1. missing data
+  we separate all the columns into two categories, low missing rate and high missing rate
+   - for low missing rate columns: we use most frequent imputer to fill in NA
+   - for high missing rate columns: we fill the missing data with unknown to keep them fair
+2. categorical data:
+   - we use one hot encoding for those column with data without obvious order or rank
+   - we use ordinal encoding otherwise
+3. normalization or standardizations
+   - we choose normalization as our data can be various spanning across a wide spectrum, so we use normalization to make it more converged and smmooth in the data curve
+
+b)Feature selection – use pandas and sci-kit learn:
+Ordinal Encoding (ordinal_cols)
+INVAGE - Represents age brackets (e.g., "20 to 24", "55 to 59") that have a natural inherent order, making ordinal encoding ideal to preserve the age progression.
+
+Low Missing Categorical Features (low_missing_cols)
+ROAD_CLASS - Captures the type of roadway (e.g., Major Arterial, Local) which reflects traffic volume and average speeds, missing under 5% of data.
+
+TRAFFCTL - Indicates presence of traffic controls (e.g., Stop Sign, Signal) which directly influences intersection safety dynamics.
+
+VISIBILITY - Captures environmental weather conditions (e.g., Clear, Rain, Fog) that impact driver reaction times.
+
+LIGHT - Tracks ambient lighting conditions (e.g., Daylight, Dark) which affect visibility and collision likelihood.
+
+RDSFCOND - Describes road pavement conditions (e.g., Dry, Wet, Ice) which affect vehicle traction and stopping distance.
+
+IMPACTYPE - Details the geometry of the impact (e.g., Rear End, Turning Movement, Pedestrian Collision) which strongly correlates with impact severity.
+
+INVTYPE - Identifies the specific role of the individual (e.g., Driver, Pedestrian, Cyclist) which is critical since vulnerable road users face much higher risks of fatal outcomes.
+
+High Missing Categorical Features (high_missing_cols)
+VEHTYPE - Identifies the specific vehicle class involved (e.g., Automobile, Bus, Motorcycle), providing valuable context on mass and protection levels despite having >5% missing data.
+
+MANOEUVER - Captures pre-crash vehicle action (e.g., Turning Left, Overtaking), highlighting high-risk traffic maneuvers.
+
+DRIVACT - Records driver errors or violations (e.g., Failed to Yield, Disobeyed Signal) which indicate crash causation.
+
+DRIVCOND - Details the driver's physical or mental state (e.g., Normal, Inattentive, Impaired), serving as a primary human factor metric.
+
+AUTOMOBILE - Distinguishes general passenger vehicle involvement from other transit types, helping differentiate standard vehicle crashes from specialized incidents.
+
+Dropped Columns
+Redundant Identifiers, Indexes, and Sensitive Metadata
+OBJECTID - Internal database primary key that carries no predictive physical meaning.
+
+INDEX - Row index number with no relationship to collision outcomes.
+
+ACCNUM - Toronto Police accident report number used strictly for record identification.
+
+FATAL_NO - Administrative tracking number assigned only after a fatality occurs, causing direct target leakage.
+
+INJURY - Records injury severity levels per person, which directly leaks outcome information regarding the target variable.
+
+STREET1 - Specific street name that creates extreme high-cardinality noise without generalizable predictive value.
+
+STREET2 - Cross-street name that creates extreme high-cardinality noise.
+
+OFFSET - Text distance description from an intersection, which is hyper-specific and unstandardized.
+
+DATE - Exact calendar date that causes overfitting; broader temporal patterns are better captured by time/season metrics.
+
+x - Projected spatial coordinate duplicate that duplicates location information.
+
+y - Projected spatial coordinate duplicate that duplicates location information.
+
+HOOD_158 - 158-zone neighborhood code that adds redundant geographic granularity covered by broader region metrics.
+
+NEIGHBOURHOOD_158 - Neighborhood name string that duplicates HOOD_158.
+
+HOOD_140 - Legacy 140-zone neighborhood code that is redundant and outdated.
+
+NEIGHBOURHOOD_140 - Legacy neighborhood name string that duplicates HOOD_140.
+
+DIVISION - Police administrative division boundary, which relates to police logistics rather than crash factors.
+
+Hyper-Specific, Sparse, or High-Cardinality Spatial Metrics
+ACCLOC - Specific intersection location description that is sparsely populated and contains too many unique text values.
+
+DISTRICT - Broad city administrative district that is dropped to reduce spatial feature redundancy.
+
+LATITUDE - Precise GPS coordinate dropped to prevent the model from memorizing specific GPS points (overfitting) rather than learning general road risk factors.
+
+LONGITUDE - Precise GPS coordinate dropped alongside latitude to avoid spatial overfitting.
+
+INITDIR - Initial travel direction prior to crash, which adds unnecessary noise without strong predictive signal.
+
+Redundant Behavioral, Vulnerable User, and Category Flags
+SPEEDING - Sparse binary flag for speed involvement, dropped to streamline feature space as speed violations are partially captured in DRIVACT.
+
+ALCOHOL - Sparse flag for alcohol involvement, dropped because driver impairment is already captured in DRIVCOND.
+
+REDLIGHT - Sparse flag for red-light running, dropped because traffic signal violations are captured in DRIVACT.
+
+AG_DRIV - Aggressive driving flag dropped to reduce multi-collinearity with DRIVACT and MANOEUVER.
+
+MOTORCYCLE - Binary vehicle flag dropped to avoid duplication with the VEHTYPE categorical column.
+
+TRUCK - Binary vehicle flag dropped to avoid duplication with VEHTYPE.
+
+PEDESTRIAN - Binary actor flag dropped to avoid duplication with INVTYPE.
+
+CYCLIST - Binary actor flag dropped to avoid duplication with INVTYPE.
+
+PASSENGER - Binary actor flag dropped to avoid duplication with INVTYPE.
+
+TRSN_CITY_VEH - Transit vehicle flag dropped due to extreme sparsity and redundancy with VEHTYPE.
+
+EMERG_VEH - Emergency vehicle flag dropped due to extremely low occurrence counts.
+
+DISABILITY - Driver disability flag dropped due to extreme sparsity and overlap with DRIVCOND.
+
+High-Sparsity Vulnerable Road User (VRU) Sub-Type Columns
+PEDTYPE - Pedestrian collision subtype dropped because it contains mostly missing values (only applies when a pedestrian is involved).
+
+PEDACT - Pedestrian action column dropped due to high missingness across non-pedestrian records.
+
+PEDCOND - Pedestrian condition column dropped due to high missingness across non-pedestrian records.
+
+CYCLISTYPE - Cyclist collision subtype dropped because it only applies to the small fraction of cyclist incidents.
+
+CYCACT - Cyclist action column dropped due to extreme sparsity across the full dataset.
+
+CYCCOND - Cyclist condition column dropped due to extreme sparsity across the full dataset.
