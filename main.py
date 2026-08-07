@@ -137,7 +137,7 @@ if __name__ == '__main__':
   plt.tight_layout()
   plt.show()
 
-  # Find the upper triangle of the correlation matrix
+  # Find the upper triangle of the correlation matrix, with k=1 to exclude the diagonal
   upper_triangle = correlation_matrix.where(
       np.triu(np.ones(correlation_matrix.shape), k=1).astype(bool))
 
