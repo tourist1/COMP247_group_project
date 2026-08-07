@@ -1,10 +1,10 @@
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.compose import ColumnTransformer, make_column_selector
+from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, OrdinalEncoder
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
 
 # Machine learning models
 from sklearn.linear_model import LogisticRegression
@@ -12,6 +12,7 @@ from sklearn.svm import SVC
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.neural_network import MLPClassifier
+from sklearn.preprocessing import StandardScaler
 
 # Import local modules
 from evaluation import train_and_evaluate_models, plot_target_distribution, plot_missing_values
@@ -108,7 +109,65 @@ if __name__ == '__main__':
   print(X.shape)
 
   # =========================================
-  # 5. Train / Test Split (Prevents Data Leakage)
+  # 4.5. correlational analysis
+  # =========================================
+
+  # 1. Compute the correlation matrix between features
+  correlation_matrix = X.corr()
+
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+
+  # 1. Setup a clean, square canvas
+  plt.figure(figsize=(14, 14))
+
+  # 2. Draw the heatmap without text annotations
+  sns.heatmap(
+    X.corr(),
+    annot=False,  # Turning this off prevents the text crash
+    cmap="coolwarm",
+    vmin=-1,
+    vmax=1,
+    xticklabels=False,  # Hides 405 overlapping text labels on X axis
+    yticklabels=False,  # Hides 405 overlapping text labels on Y axis
+    cbar=True,  # Keeps the color scale bar on the side
+  )
+
+  plt.title("Feature Correlation Matrix", fontsize=16)
+  plt.tight_layout()
+  plt.show()
+
+  # Find the upper triangle of the correlation matrix
+  upper_triangle = correlation_matrix.where(
+      np.triu(np.ones(correlation_matrix.shape), k=1).astype(bool))
+
+  to_drop = set()
+
+  # Iterate over pairs
+  for col in upper_triangle.columns:
+    # Find features correlated with `col` above threshold
+    high_corr_features = upper_triangle.index[upper_triangle[col] > 0.85].tolist(
+    )
+
+    for feature in high_corr_features:
+      # Compare both features' correlation with target y
+      corr_col_y = abs(X[col].corr(y))
+      corr_feat_y = abs(X[feature].corr(y))
+
+      # Keep the feature with higher correlation to target, drop the lower one
+      if corr_col_y < corr_feat_y:
+        to_drop.add(col)
+      else:
+        to_drop.add(feature)
+  X = X.drop(columns=list(to_drop))
+
+  # 2. Compute the correlation matrix between features and target and drop those with low correlation to target (e.g., < 0.1)
+  feature_target_corr = X.corrwith(y).abs()
+  to_drop = feature_target_corr[feature_target_corr < 0.1].index
+  X = X.drop(columns=list(to_drop))
+
+  # =========================================
+  # 5. Train / Test Split (Prevents Data Leakage) and stratification to maintain class distribution
   # =========================================
   X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
@@ -125,8 +184,4 @@ if __name__ == '__main__':
     "Neural Network": MLPClassifier(max_iter=500, random_state=42)
   }
 
-  # Pass raw X_train, X_test to evaluation function (it handles preprocessor.fit_transform internally)
-  # train_and_evaluate_models(
-  #     models, preprocessor, X_train, X_test, y_train, y_test
-  #   )
   train_and_evaluate_models(models, X_train, X_test, y_train, y_test)
