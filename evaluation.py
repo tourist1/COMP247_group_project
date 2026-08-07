@@ -61,7 +61,8 @@ def plot_missing_values(dataframe):
   plt.show()
 
 
-def train_and_evaluate_models(models, preprocessor, X_train, X_test, y_train, y_test):
+# def train_and_evaluate_models(models, preprocessor, X_train, X_test, y_train, y_test):
+def train_and_evaluate_models(models, X_train, X_test, y_train, y_test):
   # Initialize dictionaries to store metrics and probabilities
   model_metrics = {}
   trained_pipelines = {}
@@ -76,7 +77,8 @@ def train_and_evaluate_models(models, preprocessor, X_train, X_test, y_train, y_
     # Train the model using a pipeline that includes preprocessing
     # =========================================
     # Build pipeline using your helper function
-    pipeline = pl.build_pipeline(preprocessor, model)
+    # pipeline = pl.build_pipeline(preprocessor, model)
+    pipeline = pl.build_pipeline(model)
 
     # Fit the pipeline
     pipeline.fit(X_train, y_train)
@@ -152,8 +154,3 @@ def train_and_evaluate_models(models, preprocessor, X_train, X_test, y_train, y_
   plt.legend(loc="lower right")
   plt.grid(True, linestyle=':', alpha=0.6)
   plt.show()
-
-
-
-
-
