@@ -167,8 +167,18 @@ if __name__ == '__main__':
   X = X.drop(columns=list(to_drop))
 
   # =========================================
-  # 5. Train / Test Split (Prevents Data Leakage) and stratification to maintain class distribution
+  # 5. Shuffle, Train / Test Split (Prevents Data Leakage) and stratification to maintain class distribution
   # =========================================
+
+  from sklearn.utils import shuffle
+
+  # Shuffles X and y while keeping their row matching intact
+  X, y = shuffle(X, y, random_state=42)
+
+  # Reset indices if needed
+  X = X.reset_index(drop=True)
+  y = y.reset_index(drop=True)
+
   X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
   )
