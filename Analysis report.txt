@@ -1,221 +1,238 @@
-1. Data exploration: a complete review and analysis of the dataset including:
-A) Load and describe data elements (columns), provide descriptions & types, ranges and values of elements as appropriate. – use pandas, numpy and any other python packages:
-we have 18957 enterires, ranging from 0 to 18956 and 37 culumns.
- #   Column         Non-Null Count  Dtype  
----  ------         --------------  -----  
- 0   TIME           18957 non-null  int64  
- 1   ROAD_CLASS     18471 non-null  object 
- 2   DISTRICT       18728 non-null  object 
- 3   LATITUDE       18957 non-null  float64
- 4   LONGITUDE      18957 non-null  float64
- 5   TRAFFCTL       18882 non-null  object 
- 6   VISIBILITY     18933 non-null  object 
- 7   LIGHT          18953 non-null  object 
- 8   RDSFCOND       18928 non-null  object 
- 9   ACCLASS        18956 non-null  object 
- 10  IMPACTYPE      18930 non-null  object 
- 11  INVTYPE        18941 non-null  object 
- 12  INVAGE         18957 non-null  object 
- 13  INITDIR        13680 non-null  object 
- 14  VEHTYPE        15470 non-null  object 
- 15  MANOEUVER      11004 non-null  object 
- 16  DRIVACT        9668 non-null   object 
- 17  DRIVCOND       9666 non-null   object 
- 18  PEDTYPE        3229 non-null   object 
- 19  PEDACT         3227 non-null   object 
- 20  PEDCOND        3246 non-null   object 
- 21  CYCLISTYPE     805 non-null    object 
- 22  CYCACT         802 non-null    object 
- 23  CYCCOND        800 non-null    object 
- 24  PEDESTRIAN     7688 non-null   object 
- 25  CYCLIST        1986 non-null   object 
- 26  AUTOMOBILE     17230 non-null  object 
- 27  MOTORCYCLE     1684 non-null   object 
- 28  TRUCK          1169 non-null   object 
- 29  TRSN_CITY_VEH  1148 non-null   object 
- 30  EMERG_VEH      49 non-null     object 
- 31  PASSENGER      7183 non-null   object 
- 32  SPEEDING       2694 non-null   object 
- 33  AG_DRIV        9836 non-null   object 
- 34  REDLIGHT       1577 non-null   object 
- 35  ALCOHOL        808 non-null    object 
- 36  DISABILITY     493 non-null    object 
-dtypes: float64(2), int64(1), object(34)
-memory usage: 5.4+ MB
+Table of Contents
+1. Executive Summary
+2. Overview of the Solution
+3. Data Exploration and Findings
+4. Feature Selection
+5. Data Modeling
+6. Model Building
+7. Assumptions and Constraints
+8. Conclusion
 
-dtype: int64
-0    0
-1    0
-2    0
-Name: ACCLASS, dtype: int64
-b) Statistical assessments including means, averages, correlations;
-Accuracy:  0.6875
-Precision: 0.2567
-Recall:    0.6454
-F1-Score:  0.3673
 
-c)
-Missing data evaluations – use pandas, numpy and any other python packages:
-None
-TIME                 0
-ROAD_CLASS         486
-DISTRICT           229
-LATITUDE             0
-LONGITUDE            0
-TRAFFCTL            75
-VISIBILITY          24
-LIGHT                4
-RDSFCOND            29
-ACCLASS              1
-IMPACTYPE           27
-INVTYPE             16
-INVAGE               0
-INITDIR           5277
-VEHTYPE           3487
-MANOEUVER         7953
-DRIVACT           9289
-DRIVCOND          9291
-PEDTYPE          15728
-PEDACT           15730
-PEDCOND          15711
-CYCLISTYPE       18152
-CYCACT           18155
-CYCCOND          18157
-PEDESTRIAN       11269
-CYCLIST          16971
-AUTOMOBILE        1727
-MOTORCYCLE       17273
-TRUCK            17788
-TRSN_CITY_VEH    17809
-EMERG_VEH        18908
-PASSENGER        11774
-SPEEDING         16263
-AG_DRIV           9121
-REDLIGHT         17380
-ALCOHOL          18149
-DISABILITY       18464
-D) Check folder Group1SL
-2. Data modelling:
-a)Data transformations – includes handling missing data, categorical data management, data normalization and standardizations as needed.
-1. missing data
-  we separate all the columns into two categories, low missing rate and high missing rate
-   - for low missing rate columns: we use most frequent imputer to fill in NA
-   - for high missing rate columns: we fill the missing data with unknown to keep them fair
-2. categorical data:
-   - we use one hot encoding for those column with data without obvious order or rank
-   - we use ordinal encoding otherwise
-3. normalization or standardizations
-   - we choose normalization as our data can be various spanning across a wide spectrum, so we use normalization to make it more converged and smmooth in the data curve
+Executive Summary
+The project aims to predict whether a road collision is likely to be fatal or non-fatal using historical collision data from Toronto. The dataset contains a mixture of numerical, ordinal, and categorical attributes such as road class, traffic control, lighting, weather, road condition, injury type, and driver behavior. The central challenge is class imbalance: fatal cases represent a much smaller share of the dataset than non-fatal collisions, which can cause models to prioritize the majority class and inflate overall accuracy.
 
-b)Feature selection – use pandas and sci-kit learn:
-Ordinal Encoding (ordinal_cols)
-INVAGE - Represents age brackets (e.g., "20 to 24", "55 to 59") that have a natural inherent order, making ordinal encoding ideal to preserve the age progression.
+To address this, the project uses a binary target variable derived from the ACCLASS column, where Fatal is labeled as 1 and all other categories are treated as 0. The project applies standard preprocessing steps, including missing-value handling, date feature engineering, and categorical encoding, before training several classification models. The final model comparison includes Logistic Regression, Decision Tree, Random Forest, SVM, and a Neural Network. The evaluation focuses not only on accuracy, but also on precision, recall, and F1-score because the minority class is the actual target of interest.
 
-Low Missing Categorical Features (low_missing_cols)
-ROAD_CLASS - Captures the type of roadway (e.g., Major Arterial, Local) which reflects traffic volume and average speeds, missing under 5% of data.
+The results show that all models deliver surprisingly similar performance once evaluated with the fatal-class thresholded predictions, which is consistent with the underlying imbalance and the relatively weak signal available for fatal collisions. This suggests that the project successfully builds a realistic baseline pipeline, but further improvements would likely be needed to strengthen the fatal-class signal through richer feature engineering, alternative sampling strategies, or more advanced class-specific tuning.
 
-TRAFFCTL - Indicates presence of traffic controls (e.g., Stop Sign, Signal) which directly influences intersection safety dynamics.
 
-VISIBILITY - Captures environmental weather conditions (e.g., Clear, Rain, Fog) that impact driver reaction times.
+Overview of the Solution
+This solution follows a practical machine learning workflow for tabular road-safety data. The pipeline starts with loading the raw dataset, verifying data quality, extracting the target label, cleaning and transforming features, splitting the data into training and testing sets, and then evaluating multiple models.
 
-LIGHT - Tracks ambient lighting conditions (e.g., Daylight, Dark) which affect visibility and collision likelihood.
+The solution is built in Python using pandas, numpy, scikit-learn, matplotlib, and seaborn. The project includes a main training script in main.py and supporting functions in evaluation.py. A separate Streamlit app was also created so the model can be used interactively for prediction.
 
-RDSFCOND - Describes road pavement conditions (e.g., Dry, Wet, Ice) which affect vehicle traction and stopping distance.
+The key design choices are:
+- Convert ACCLASS into a binary target: Fatal vs Non-Fatal.
+- Remove columns that are redundant, administrative, or highly sparse.
+- Encode categorical values in a consistent way.
+- Engineer date-based features such as year, month, day, and hour.
+- Use stratified train/test splitting to maintain class proportions.
+- Use class-weighted models and threshold-based evaluation for the minority class.
 
-IMPACTYPE - Details the geometry of the impact (e.g., Rear End, Turning Movement, Pedestrian Collision) which strongly correlates with impact severity.
 
-INVTYPE - Identifies the specific role of the individual (e.g., Driver, Pedestrian, Cyclist) which is critical since vulnerable road users face much higher risks of fatal outcomes.
+Data Exploration and Findings
+Dataset Description
+The project uses a Toronto traffic collision dataset with 18,957 rows and a set of categorical and numerical features. The raw dataset contains records spanning multiple years and includes fields such as time, road class, district, traffic control, weather visibility, lighting, collision type, road conditions, and person/vehicle information.
 
-High Missing Categorical Features (high_missing_cols)
-VEHTYPE - Identifies the specific vehicle class involved (e.g., Automobile, Bus, Motorcycle), providing valuable context on mass and protection levels despite having >5% missing data.
+At the initial stage, the dataset includes columns such as:
+- TIME
+- ROAD_CLASS
+- DISTRICT
+- LATITUDE
+- LONGITUDE
+- TRAFFCTL
+- VISIBILITY
+- LIGHT
+- RDSFCOND
+- ACCLASS
+- IMPACTYPE
+- INVTYPE
+- INVAGE
+- INITDIR
+- VEHTYPE
+- MANOEUVER
+- DRIVACT
+- DRIVCOND
+- PEDESTRIAN
+- CYCLIST
+- AUTOMOBILE
+- MOTORCYCLE
+- TRUCK
+- PASSENGER
+- SPEEDING
+- AG_DRIV
+- REDLIGHT
+- etc.
 
-MANOEUVER - Captures pre-crash vehicle action (e.g., Turning Left, Overtaking), highlighting high-risk traffic maneuvers.
+The dataset is dominated by text-based values, so it requires substantial preprocessing before model training.
 
-DRIVACT - Records driver errors or violations (e.g., Failed to Yield, Disobeyed Signal) which indicate crash causation.
+Target Distribution
+The target variable ACCLASS was transformed into a binary label:
+- Fatal = 1
+- Non-Fatal = 0
 
-DRIVCOND - Details the driver's physical or mental state (e.g., Normal, Inattentive, Impaired), serving as a primary human factor metric.
+The observed distribution during project analysis shows:
+- Non-Fatal Injury: approximately 85.8%
+- Fatal: approximately 14.1%
 
-AUTOMOBILE - Distinguishes general passenger vehicle involvement from other transit types, helping differentiate standard vehicle crashes from specialized incidents.
+This indicates a strong class imbalance. This finding is essential because a model trained without considering class imbalance is likely to favor the majority class and produce misleadingly high accuracy.
 
-Dropped Columns
-Redundant Identifiers, Indexes, and Sensitive Metadata
-OBJECTID - Internal database primary key that carries no predictive physical meaning.
+Missing Value Review
+The dataset contains many columns with missing values, and some columns are extremely sparse. Examples include:
+- INITDIR: 5,277 missing values
+- VEHTYPE: 3,487 missing values
+- MANOEUVER: 7,953 missing values
+- DRIVACT: 9,289 missing values
+- DRIVCOND: 9,291 missing values
+- PEDTYPE: 15,728 missing values
+- CYCLISTYPE: 18,152 missing values
 
-INDEX - Row index number with no relationship to collision outcomes.
+This is a practical constraint because many fields only apply to specific collision types. The project therefore uses missing-value handling that is careful and domain-aware, rather than dropping too many rows.
 
-ACCNUM - Toronto Police accident report number used strictly for record identification.
+Visual and Statistical Findings
+The project uses pandas, numpy, matplotlib, and seaborn for data inspection and plotting. Visual tools include:
+- missing values plots
+- target distribution bar charts
+- correlation heatmaps
 
-FATAL_NO - Administrative tracking number assigned only after a fatality occurs, causing direct target leakage.
+The key statistical insight is that the minority class is much smaller than the majority class. This directly affected the model selection and evaluation strategy. During analysis, the models all produced high accuracy but much lower fatal-class recall and F1, which confirmed that accuracy alone is not a meaningful metric for this problem.
 
-INJURY - Records injury severity levels per person, which directly leaks outcome information regarding the target variable.
 
-STREET1 - Specific street name that creates extreme high-cardinality noise without generalizable predictive value.
+Feature Selection
+Feature selection in this project focuses on retaining the variables that are most useful for crash severity prediction while removing those that are redundant, leaking, or too sparse.
 
-STREET2 - Cross-street name that creates extreme high-cardinality noise.
+Selected Features
+The project keeps features such as:
+- TIME
+- ROAD_CLASS
+- DISTRICT
+- LATITUDE
+- LONGITUDE
+- TRAFFCTL
+- VISIBILITY
+- LIGHT
+- RDSFCOND
+- IMPACTYPE
+- INVTYPE
+- INVAGE
+- VEHTYPE
+- MANOEUVER
+- DRIVACT
+- DRIVCOND
+- AUTOMOBILE
+- etc.
 
-OFFSET - Text distance description from an intersection, which is hyper-specific and unstandardized.
+The important reasoning behind feature selection is that the variables should reflect general crash conditions and driver behavior rather than report IDs, metadata, or highly specific text labels.
 
-DATE - Exact calendar date that causes overfitting; broader temporal patterns are better captured by time/season metrics.
+Dropped Features
+The following categories of features were removed:
+- Administrative metadata: OBJECTID, INDEX, ACCNUM
+- Redundant coordinates and neighborhood codes: x, y, HOOD_140, HOOD_158, NEIGHBOURHOOD_140, NEIGHBOURHOOD_158
+- High-cardinality location text: STREET1, STREET2, ACCLOC
+- Target leakage: injury-related columns and other variables that directly indicate the outcome
+- Extremely sparse columns that only apply in narrow cases
 
-x - Projected spatial coordinate duplicate that duplicates location information.
+The key assumption is that detailed location strings and target-like injury fields would cause overfitting and do not provide a generalizable decision rule.
 
-y - Projected spatial coordinate duplicate that duplicates location information.
+Ordinal and Categorical Handling
+The project treats INVAGE as ordinal because age groups naturally progress in order. Other categorical variables are transformed with OneHotEncoder because they do not have a meaningful numeric ordering.
 
-HOOD_158 - 158-zone neighborhood code that adds redundant geographic granularity covered by broader region metrics.
+Feature engineering also extracts date components from the DATE field, which helps the model capture time-based patterns without overfitting to the exact day value.
 
-NEIGHBOURHOOD_158 - Neighborhood name string that duplicates HOOD_158.
 
-HOOD_140 - Legacy 140-zone neighborhood code that is redundant and outdated.
+Data Modeling
+Data Cleaning Strategy
+The dataset was cleaned in several stages:
+1. Remove columns with very high missingness, specifically more than 94% missing values.
+2. Remove columns that are not useful for predictive modeling.
+3. Replace remaining missing values according to feature type:
+   - numerical columns: mean imputation
+   - categorical columns: most frequent value imputation
+   - ordinal columns: most frequent value imputation
+4. Convert ACCLASS into a binary target.
+5. Derive temporal features from DATE.
+6. Encode categorical features appropriately.
 
-NEIGHBOURHOOD_140 - Legacy neighborhood name string that duplicates HOOD_140.
+Data Wrangling Techniques
+The main data wrangling steps include:
+- dropping irrelevant or redundant columns
+- converting object-like values to typed features
+- transforming date strings into usable components
+- preserving the class distribution using stratification
+- scaling numerical features for models that require it
 
-DIVISION - Police administrative division boundary, which relates to police logistics rather than crash factors.
+Assumptions and Constraints Applied
+The project explicitly assumes:
+- Fatal collisions are the minority class of interest.
+- A binary problem is acceptable for the project objective.
+- The model should focus on general risk patterns rather than exact location identity.
+- Textual identifiers and highly sparse fields are not reliable predictors of crash severity.
 
-Hyper-Specific, Sparse, or High-Cardinality Spatial Metrics
-ACCLOC - Specific intersection location description that is sparsely populated and contains too many unique text values.
+The key constraints are:
+- limited project time and scope
+- inability to rely on external datasets or advanced feature sources
+- requirement to keep the solution simple and interpretable
+- focus on scikit-learn-based modeling, not more advanced packages beyond standard tools
 
-DISTRICT - Broad city administrative district that is dropped to reduce spatial feature redundancy.
 
-LATITUDE - Precise GPS coordinate dropped to prevent the model from memorizing specific GPS points (overfitting) rather than learning general road risk factors.
+Model Building
+Train/Test Split
+The project uses an 80/20 train/test split with stratification. This ensures that the class ratio is preserved in both the training and testing folds, which is especially important in an imbalanced dataset.
 
-LONGITUDE - Precise GPS coordinate dropped alongside latitude to avoid spatial overfitting.
+The split is created as follows:
+- Train set: 80%
+- Test set: 20%
+- Stratification: yes
 
-INITDIR - Initial travel direction prior to crash, which adds unnecessary noise without strong predictive signal.
+Algorithms Tested
+The project evaluates the following models:
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- Support Vector Machine (SVM)
+- Neural Network (MLPClassifier)
 
-Redundant Behavioral, Vulnerable User, and Category Flags
-SPEEDING - Sparse binary flag for speed involvement, dropped to streamline feature space as speed violations are partially captured in DRIVACT.
+The selected models are chosen for diversity:
+- linear model
+- tree-based model
+- ensemble model
+- margin-based model
+- neural network
 
-ALCOHOL - Sparse flag for alcohol involvement, dropped because driver impairment is already captured in DRIVCOND.
+Results and Metric Discussion
+The project focuses on:
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- confusion matrices
+- threshold-based classification for the positive class
 
-REDLIGHT - Sparse flag for red-light running, dropped because traffic signal violations are captured in DRIVACT.
+Important note: accuracy is not sufficient in this project because the fatal cases are the minority class. For this reason, the project uses the F1-score and recall as more informative metrics. A high accuracy score can be misleading when the majority class dominates the dataset.
 
-AG_DRIV - Aggressive driving flag dropped to reduce multi-collinearity with DRIVACT and MANOEUVER.
+The observed evaluation results were in the range of approximately:
+- Accuracy: 0.9119
+- Precision: around 0.9854 to 0.9950
+- Recall: around 0.3764 to 0.3801
+- F1-score: around 0.5462 to 0.5486
 
-MOTORCYCLE - Binary vehicle flag dropped to avoid duplication with the VEHTYPE categorical column.
+This pattern shows that the models are still conservative in predicting the fatal class, which is typical for an imbalanced problem. The models are not strongly separating fatal collisions, but they do maintain a realistic baseline representation of the problem.
 
-TRUCK - Binary vehicle flag dropped to avoid duplication with VEHTYPE.
+Confusion Matrix Interpretation
+The confusion matrices show that most samples are correctly predicted as non-fatal, while fatal cases are often missed. This is expected under severe class imbalance and highlights the need for further tuning if the goal is to maximize fatal-case detection.
 
-PEDESTRIAN - Binary actor flag dropped to avoid duplication with INVTYPE.
 
-CYCLIST - Binary actor flag dropped to avoid duplication with INVTYPE.
+Conclusion
+This project demonstrates a complete end-to-end machine learning workflow for binary collision severity prediction. It identifies the main engineering challenge as imbalance, uses a realistic preprocessing pipeline, and compares multiple classifiers under consistent conditions.
 
-PASSENGER - Binary actor flag dropped to avoid duplication with INVTYPE.
+The strongest lesson learned is that minority-class detection is not well served by raw accuracy alone. The project therefore emphasizes class-aware evaluation and the importance of threshold tuning and class handling when dealing with road-safety data.
 
-TRSN_CITY_VEH - Transit vehicle flag dropped due to extreme sparsity and redundancy with VEHTYPE.
+Future work could include:
+- more advanced feature engineering
+- better class imbalance handling beyond stratification
+- PR-AUC and recall-focused model comparison
+- model tuning with cross-validation
+- using additional domain knowledge to improve the fatal-case signal
 
-EMERG_VEH - Emergency vehicle flag dropped due to extremely low occurrence counts.
-
-DISABILITY - Driver disability flag dropped due to extreme sparsity and overlap with DRIVCOND.
-
-High-Sparsity Vulnerable Road User (VRU) Sub-Type Columns
-PEDTYPE - Pedestrian collision subtype dropped because it contains mostly missing values (only applies when a pedestrian is involved).
-
-PEDACT - Pedestrian action column dropped due to high missingness across non-pedestrian records.
-
-PEDCOND - Pedestrian condition column dropped due to high missingness across non-pedestrian records.
-
-CYCLISTYPE - Cyclist collision subtype dropped because it only applies to the small fraction of cyclist incidents.
-
-CYCACT - Cyclist action column dropped due to extreme sparsity across the full dataset.
-
-CYCCOND - Cyclist condition column dropped due to extreme sparsity across the full dataset.
+This report serves as a project summary of the work undertaken, the methodological decisions made, and the assumptions and constraints that shaped the final solution.
