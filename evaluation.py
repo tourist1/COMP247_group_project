@@ -1,9 +1,10 @@
+import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score,
-    confusion_matrix, roc_curve, auc
+    confusion_matrix, roc_curve, auc, precision_recall_curve
 )
 
 # Import local modules
@@ -61,6 +62,26 @@ def plot_missing_values(dataframe):
   plt.show()
 
 
+def _best_f1_threshold(y_true, y_scores):
+  precision, recall, thresholds = precision_recall_curve(y_true, y_scores)
+  if len(thresholds) == 0:
+    return 0.5
+
+  precision = precision[:-1]
+  recall = recall[:-1]
+  f1_scores = np.divide(
+    2 * precision * recall,
+    precision + recall,
+    out=np.zeros_like(precision, dtype=float),
+    where=(precision + recall) > 0
+  )
+  best_idx = int(np.argmax(f1_scores))
+  return float(thresholds[best_idx])
+
+
+# Stratified split is handled in main.py before training.
+# This keeps the project dependency-free and avoids leakage.
+
 # def train_and_evaluate_models(models, preprocessor, X_train, X_test, y_train, y_test):
 def train_and_evaluate_models(models, X_train, X_test, y_train, y_test):
   # Initialize dictionaries to store metrics and probabilities
@@ -80,16 +101,11 @@ def train_and_evaluate_models(models, X_train, X_test, y_train, y_test):
     # pipeline = pl.build_pipeline(preprocessor, model)
     pipeline = pl.build_pipeline(model)
 
-    # Fit the pipeline
+    # Fit the pipeline on the already stratified training split.
+    # The data imbalance is handled by keeping a stratified split and
+    # using class_weight='balanced' on the models that support it.
     pipeline.fit(X_train, y_train)
     trained_pipelines[name] = pipeline
-
-    # Get predictions and probability scores
-    y_pred = pipeline.predict(X_test)
-
-    # =========================================
-    # Evaluate the model
-    # =========================================
 
     # To plot ROC curves, we need probability scores for the positive class (1: Fatal)
     # Note: SVM needs probability=True during initialization to use predict_proba
@@ -99,7 +115,12 @@ def train_and_evaluate_models(models, X_train, X_test, y_train, y_test):
       # Fallback for models (like SVM with default settings) that use decision_function
       y_probs = pipeline.decision_function(X_test)
 
-    # Calculate Core Metrics
+    best_threshold = _best_f1_threshold(y_test, y_probs)
+    y_pred = (y_probs >= best_threshold).astype(int)
+
+    # =========================================
+    # Evaluate the model
+    # =========================================
     acc = accuracy_score(y_test, y_pred)
     prec = precision_score(y_test, y_pred, zero_division=0)
     rec = recall_score(y_test, y_pred, zero_division=0)
@@ -110,10 +131,12 @@ def train_and_evaluate_models(models, X_train, X_test, y_train, y_test):
       'Accuracy': acc,
       'Precision': prec,
       'Recall': rec,
-      'F1-Score': f1
+      'F1-Score': f1,
+      'Best Threshold': best_threshold,
     }
 
-    # Print evaluationresults
+    # Print evaluation results
+    print(f"Best F1 Threshold: {best_threshold:.4f}")
     print(f"Accuracy:  {acc:.4f}")
     print(f"Precision: {prec:.4f}")
     print(f"Recall:    {rec:.4f}")

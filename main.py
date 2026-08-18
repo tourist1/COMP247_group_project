@@ -146,7 +146,7 @@ if __name__ == '__main__':
   # Iterate over pairs
   for col in upper_triangle.columns:
     # Find features correlated with `col` above threshold
-    high_corr_features = upper_triangle.index[upper_triangle[col] > 0.85].tolist(
+    high_corr_features = upper_triangle.index[upper_triangle[col] > 0.95].tolist(
     )
     corr_col_y = abs(X[col].corr(y))
     for feature in high_corr_features:
@@ -185,139 +185,31 @@ if __name__ == '__main__':
     X, y, test_size=0.2, random_state=42, stratify=y
   )
 
+  # This is the sklearn-native way to handle imbalance: keep the
+  # original class ratio in both train and test splits.
+  # It avoids data leakage and gives a realistic evaluation set.
+
   # =========================================
-  # 5.5
-  #   GridSearchCV for hyperparameter tuning can be added
-  #   also the models can be tuned with RandomizedSearchCV for larger search spaces
-  #   Regularization parameters, tree depth, number of estimators, etc. can be tuned
+  # 5.5 Simplified baseline model set
   # =========================================
-  tuned_models = {}
-
-  print("--- 1/5 Tuning Logistic Regression ---")
-  pipe_lr = Pipeline(
-      [
-          ("scaler", StandardScaler()),
-          ("lr", LogisticRegression(max_iter=20000, random_state=42)),
-      ]
-  )
-  grid_lr = {
-      "lr__C": [0.01, 0.1, 1.0, 10.0],
-      "lr__class_weight": [None, "balanced"],
-      "lr__solver": ["lbfgs", "saga"],
+  models = {
+    "Logistic Regression": Pipeline([
+      ("scaler", StandardScaler()),
+      ("model", LogisticRegression(class_weight='balanced', max_iter=15000, random_state=42))
+    ]),
+    "Decision Tree": DecisionTreeClassifier(class_weight='balanced', random_state=42),
+    "Random Forest": RandomForestClassifier(class_weight='balanced', random_state=42),
+    "SVM": Pipeline([
+      ("scaler", StandardScaler()),
+      ("model", SVC(class_weight='balanced', kernel='linear', probability=True, random_state=42))
+    ]),
+    "Neural Network": Pipeline([
+      ("scaler", StandardScaler()),
+      ("model", MLPClassifier(max_iter=500, random_state=42))
+    ])
   }
-  cv_lr = GridSearchCV(
-      pipe_lr, param_grid=grid_lr, cv=5, scoring="f1", n_jobs=-1
-  )
-  cv_lr.fit(X_train, y_train)
-  tuned_models["Logistic Regression"] = cv_lr.best_estimator_
-  print(
-    f"Best Params: {cv_lr.best_params_} | Best CV F1: {cv_lr.best_score_:.4f}")
-
-  print("\n--- 2/5 Tuning Decision Tree ---")
-  # Trees do not strictly require scaling, but a Pipeline keeps structure uniform
-  pipe_dt = Pipeline(
-      [("dt", DecisionTreeClassifier(random_state=42))]
-  )
-  grid_dt = {
-      "dt__max_depth": [3, 5, 10, 15, None],
-      "dt__min_samples_split": [2, 5, 10],
-      "dt__min_samples_leaf": [1, 2, 5],
-      "dt__criterion": ["gini", "entropy"],
-      "dt__class_weight": [None, "balanced"],
-  }
-  cv_dt = GridSearchCV(
-      pipe_dt, param_grid=grid_dt, cv=5, scoring="f1", n_jobs=-1
-  )
-  cv_dt.fit(X_train, y_train)
-  tuned_models["Decision Tree"] = cv_dt.best_estimator_
-  print(
-    f"Best Params: {cv_dt.best_params_} | Best CV F1: {cv_dt.best_score_:.4f}")
-
-  print("\n--- 3/5 Tuning Random Forest ---")
-  pipe_rf = Pipeline(
-      [("rf", RandomForestClassifier(random_state=42, n_jobs=-1))]
-  )
-  grid_rf = {
-      "rf__n_estimators": [100, 200, 300],
-      "rf__max_depth": [8, 12, 18, None],
-      "rf__min_samples_split": [2, 5, 10],
-      "rf__min_samples_leaf": [1, 2, 4],
-      "rf__class_weight": [None, "balanced"],
-  }
-  # RandomizedSearchCV is used here to explore the larger search space efficiently
-  cv_rf = RandomizedSearchCV(
-      pipe_rf,
-      param_distributions=grid_rf,
-      n_iter=30,
-      cv=5,
-      scoring="f1",
-      random_state=42,
-      n_jobs=-1,
-  )
-  cv_rf.fit(X_train, y_train)
-  tuned_models["Random Forest"] = cv_rf.best_estimator_
-  print(
-    f"Best Params: {cv_rf.best_params_} | Best CV F1: {cv_rf.best_score_:.4f}")
-
-  print("\n--- 4/5 Tuning Support Vector Machine (SVM) ---")
-  pipe_svc = Pipeline(
-      [
-          ("scaler", StandardScaler()),
-          ("svc", SVC(random_state=42)),
-      ]
-  )
-  grid_svc = {
-      "svc__C": [0.1, 1.0, 10.0],
-      "svc__kernel": ["linear", "rbf"],
-      "svc__gamma": ["scale", "auto"],
-      "svc__class_weight": [None, "balanced"],
-  }
-  cv_svc = GridSearchCV(
-      pipe_svc, param_grid=grid_svc, cv=5, scoring="f1", n_jobs=-1
-  )
-  cv_svc.fit(X_train, y_train)
-  tuned_models["SVM"] = cv_svc.best_estimator_
-  print(
-      f"Best Params: {cv_svc.best_params_} | Best CV F1: {cv_svc.best_score_:.4f}"
-  )
-
-  print("\n--- 5/5 Tuning Neural Network (MLPClassifier) ---")
-  pipe_mlp = Pipeline(
-      [
-          ("scaler", StandardScaler()),
-          ("mlp", MLPClassifier(max_iter=500, random_state=42)),
-      ]
-  )
-  grid_mlp = {
-      "mlp__hidden_layer_sizes": [(50,), (100,), (50, 25)],
-      "mlp__activation": ["relu", "tanh"],
-      "mlp__alpha": [0.0001, 0.001, 0.01],
-      "mlp__learning_rate_init": [0.001, 0.01],
-  }
-  cv_mlp = RandomizedSearchCV(
-      pipe_mlp,
-      param_distributions=grid_mlp,
-      n_iter=15,
-      cv=5,
-      scoring="f1",
-      random_state=42,
-      n_jobs=-1,
-  )
-  cv_mlp.fit(X_train, y_train)
-  tuned_models["Neural Network"] = cv_mlp.best_estimator_
-  print(
-      f"Best Params: {cv_mlp.best_params_} | Best CV F1: {cv_mlp.best_score_:.4f}"
-  )
 
   # =========================================
   # 6. Evaluate Models
   # =========================================
-  # models = {
-  #   "Logistic Regression": LogisticRegression(class_weight='balanced', max_iter=15000, random_state=42),
-  #   "Decision Tree": DecisionTreeClassifier(class_weight='balanced', random_state=42),
-  #   "Random Forest": RandomForestClassifier(class_weight='balanced', random_state=42),
-  #   "SVM": SVC(class_weight='balanced', kernel='linear', random_state=42),
-  #   "Neural Network": MLPClassifier(max_iter=500, random_state=42)
-  # }
-
-  train_and_evaluate_models(tuned_models, X_train, X_test, y_train, y_test)
+  train_and_evaluate_models(models, X_train, X_test, y_train, y_test)
